@@ -39,15 +39,18 @@ a.wa{flex:1;text-align:center;background:var(--go);color:#fff;border-radius:8px;
 a.tel{flex:1;text-align:center;border:2px solid var(--go);border-radius:8px;padding:8px;text-decoration:none;font-weight:600;color:var(--ink)}
 #msg{text-align:center}
 [hidden]{display:none!important}
+header{background:linear-gradient(120deg,rgba(9,22,44,.88),rgba(18,41,74,.55)),url('bg.jpg') center 65%/cover,radial-gradient(circle at 15% 20%,#2b5592,transparent 55%),#12294a;min-height:210px}
+body{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
 </style>
 </head>
 <body>
 <main>
-<header><div><h1>سوق الطوموبيلات</h1><p>شري وبيع الطوموبيلات واللوازم فالمغرب</p></div><button class="main" id="add" hidden>زيد إعلان</button></header>
+<header><div><h1>سوق الطوموبيلات</h1><p>شري وبيع أي حاجة فالمغرب</p></div><button class="main" id="add" hidden>زيد إعلان</button></header>
 <form id="form" hidden>
-<select class="wide" name="cat" aria-label="نوع الإعلان" onchange="setCat(this.value)"><option value="car">طوموبيل</option><option value="part">لوازم السيارات</option></select>
+<select class="wide" name="deal" aria-label="بيع أو شراء"><option value="sell">بغيت نبيع</option><option value="buy">بغيت نشري</option></select>
+<select class="wide" name="cat" aria-label="نوع الإعلان" onchange="setCat(this.value)"></select>
 <select name="brand" id="brandNew" aria-label="الماركة" required><option value="">اختار الماركة</option></select>
-<input name="title" placeholder="سمية المنتوج أو الموديل" required maxlength="60">
+<input name="title" placeholder="سمية الحاجة أو الموديل" required maxlength="60">
 <input name="year" type="number" min="1970" max="2027" placeholder="سنة الصنع" required>
 <input name="price" type="number" min="1" placeholder="الثمن بالدرهم" required>
 <input name="km" type="number" min="0" placeholder="الكيلومترات" required>
@@ -60,10 +63,11 @@ a.tel{flex:1;text-align:center;border:2px solid var(--go);border-radius:8px;padd
 </form>
 <p id="msg" role="status">كنحملو الإعلانات…</p>
 <div class="filters">
-<input id="q" placeholder="قلب على طوموبيل" aria-label="بحث">
+<input id="q" placeholder="قلب على أي حاجة" aria-label="بحث">
 <input id="city" placeholder="المدينة" aria-label="المدينة">
 <select id="brand" aria-label="الماركة"><option value="">كل الماركات</option></select>
-<select id="type" aria-label="النوع"><option value="">كل الأنواع</option><option value="car">طوموبيل</option><option value="part">لوازم السيارات</option></select>
+<select id="deal" aria-label="بيع أو شراء"><option value="">بيع وشراء</option><option value="sell">للبيع</option><option value="buy">مطلوب للشراء</option></select>
+<select id="type" aria-label="النوع"><option value="">كل الأصناف</option></select>
 <select id="fuelF" aria-label="الوقود"><option value="">كل أنواع الوقود</option><option>ديزل</option><option>ليصانص</option><option>هيبريد</option><option>كهربائية</option></select>
 <input id="km" type="number" min="0" placeholder="أقصى كيلومتراج" aria-label="أقصى كيلومتراج">
 <input id="min" type="number" min="0" placeholder="أدنى ثمن" aria-label="أدنى ثمن">
@@ -73,8 +77,10 @@ a.tel{flex:1;text-align:center;border:2px solid var(--go);border-radius:8px;padd
 </main>
 <script>
 const $=id=>document.getElementById(id), form=$('form'), msg=$('msg');
-function setCat(v){for(const n of ['year','km','fuel']){const i=form.elements[n];i.hidden=i.disabled=v==='part'}}
+function setCat(v){for(const n of ['year','km','fuel']){const i=form.elements[n];i.hidden=i.disabled=v!=='car'}const br=form.elements.brand;br.hidden=br.disabled=v!=='car'&&v!=='part'}
 let cars=[];
+const CATS={car:'الطوموبيلات',part:'إكسسوارات وقطع غيار السيارات',moto:'الموطورات والبيكالات',realestate:'العقارات',home:'التجهيزات المنزلية',electronics:'الإلكترونيات',phones:'الهواتف',clothes:'الملابس والأحذية',antiques:'التحف',garden:'الحدائق',kids:'لوازم الأطفال',sports:'الرياضة والترفيه',animals:'الحيوانات',services:'الخدمات',other:'حوايج أخرى'};
+for(const[v,n] of Object.entries(CATS)){$('type').append(new Option(n,v));form.elements.cat.append(new Option(n,v))}
 const URL_='https://fivnfcgaplcrgnwwdsiz.supabase.co', KEY='sb_publishable_L7Nz33-TSh-kdXUCxSXURQ_aX5cCTIL';
 async function api(path,opt={}){const r=await fetch(URL_+path,{...opt,headers:{apikey:KEY,...opt.headers}});if(!r.ok)throw new Error(await r.text());return r}
 async function load(){try{cars=await(await api('/rest/v1/cars?select=*&order=created_at.desc')).json();render()}catch(e){msg.textContent='وقع مشكل فتحميل الإعلانات. تأكد من الأنترنيت.'}}
@@ -84,15 +90,15 @@ for(const n of ['داسيا','رونو','بيجو','سيتروين','فولكس�
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function render(){
   const q=$('q').value.trim().toLowerCase(), c=$('city').value.trim(), m=+$('max').value, lo=+$('min').value, t=$('type').value, fu=$('fuelF').value, k=$('km').value, br=$('brand').value;
-  const shown=cars.filter(x=>String(x.title).toLowerCase().includes(q)&&String(x.city).includes(c)&&(!m||x.price<=m)&&(!lo||x.price>=lo)&&(!t||(x.cat||'car')===t)&&(!fu||(x.cat!=='part'&&x.fuel===fu))&&(k===''||(x.cat!=='part'&&x.km<=+k))&&(!br||x.brand===br||String(x.title).includes(br)));
+  const shown=cars.filter(x=>String(x.title).toLowerCase().includes(q)&&String(x.city).includes(c)&&(!m||x.price<=m)&&(!lo||x.price>=lo)&&(!t||(x.cat||'car')===t)&&(!fu||((x.cat||'car')==='car'&&x.fuel===fu))&&(k===''||((x.cat||'car')==='car'&&x.km<=+k))&&(!$('deal').value||(x.deal||'sell')===$('deal').value)&&(!br||x.brand===br||String(x.title).includes(br)));
   $('list').replaceChildren(...shown.map(x=>{
     const a=el('article'), b=el('div','','body');
     const ids=x.imgs||[];
     if(ids.length){const g=el('div','','gal');g.append(...ids.map(id=>{const i=el('img');i.src=URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(id);i.alt=x.title;return i}));a.append(g);if(ids.length>1)a.append(el('p',ids.length+' صور، زلق باش تشوفهم','hint'))}
     else a.append(el('div','بلا صورة','noimg'));
-    const part=x.cat==='part';
-    b.append(el('h2',part?x.title:x.title+' '+x.year),el('span',Number(x.price).toLocaleString('fr-MA')+' درهم','price'),
-      el('p',part?'لوازم السيارات، '+x.city:[x.city,x.fuel,Number(x.km).toLocaleString('fr-MA')+' كلم'].join('، ')),el('p',[x.brand,x.desc].filter(Boolean).join('، ')));
+    const part=x.cat!=='car';
+    b.append(el('p',x.deal==='buy'?'مطلوب للشراء':'للبيع','hint'),el('h2',part?x.title:x.title+' '+x.year),el('span',Number(x.price).toLocaleString('fr-MA')+' درهم','price'),
+      el('p',part?CATS[x.cat]+'، '+x.city:[x.city,x.fuel,Number(x.km).toLocaleString('fr-MA')+' كلم'].join('، ')),el('p',[x.brand,x.desc].filter(Boolean).join('، ')));
     const acts=el('div','','acts'), wa=el('a','تواصل فواتساب','wa');
     wa.href='https://wa.me/212'+String(x.phone).replace(/\D/g,'').slice(-9);wa.target='_blank';wa.rel='noopener';
     const tel=el('a','عيط','tel');tel.href='tel:+212'+String(x.phone).replace(/\D/g,'').slice(-9);
@@ -100,9 +106,9 @@ function render(){
     acts.append(wa,tel);
     b.append(acts);a.append(b);return a;
   }));
-  msg.textContent=shown.length?'':(cars.length?'ما لقينا حتى طوموبيل بهاد الاختيارات.':'مازال ما كاين حتى إعلان.');
+  msg.textContent=shown.length?'':(cars.length?'ما لقينا حتى إعلان بهاد الاختيارات.':'مازال ما كاين حتى إعلان.');
 }
-['q','city','min','max','type','fuelF','km','brand'].forEach(id=>$(id).oninput=render);
+['q','city','min','max','type','fuelF','km','brand','deal'].forEach(id=>$(id).oninput=render);
 $('add').onclick=()=>form.hidden=!form.hidden;
 form.onsubmit=async e=>{
   e.preventDefault();
@@ -115,7 +121,7 @@ form.onsubmit=async e=>{
     const imgs=[];
     for(const file of files){msg.textContent='كنطلعو الصورة '+(imgs.length+1)+' من '+files.length+'…';imgs.push(await upload(file))}
     if(imgs.length)car.imgs=imgs;
-    const part=car.cat==='part';
+    const part=car.cat!=='car';
     Object.assign(car,{price:+car.price,year:part?null:+car.year,km:part?null:+car.km,fuel:part?null:car.fuel});
     await api('/rest/v1/cars',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(car)});
     form.reset();setCat('car');form.hidden=true;msg.textContent='';await load();
