@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سوق الطوموبيلات</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f4f7;--card:#fff;--ink:#132238;--mute:#5a6779;--line:#d9dee6;--navy:#12294a;--plate:#f5b719;--go:#0f7a4f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1723;--card:#1a2535;--ink:#edf1f7;--mute:#9daabd;--line:#2e3c52;--navy:#1d3357}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1723;--card:#1a2535;--ink:#edf1f7;--mute:#9daabd;--line:#2e3c52;--navy:#1d3357}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Alexandria,Tahoma,sans-serif}
+main{max-width:1040px;margin:auto;padding:0 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;margin:0 -14px;padding:28px 18px 56px;border-bottom:5px solid var(--plate)}
+h1{margin:0;font-size:28px;font-weight:800;line-height:1.3}
+header p{color:#c9d4e5;margin:2px 0 0;font-size:14px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+:focus-visible{outline:3px solid var(--plate);outline-offset:1px}
+button{cursor:pointer;width:auto;font-weight:600}
+.main{background:var(--plate);color:#132238;border-color:var(--plate)}
+.filters,form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));background:var(--card);padding:14px;border-radius:14px;border:1px solid var(--line)}
+.filters{margin:-32px 0 20px;box-shadow:0 10px 24px rgba(18,41,74,.14)}
+#q{grid-column:1/-1}
+form{margin:48px 0 52px}
+.wide{grid-column:1/-1}
+#list{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+article{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+article img,.noimg{width:100%;aspect-ratio:4/3;object-fit:cover;display:grid;place-items:center;background:var(--line);color:var(--mute)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.gal img{flex:0 0 100%;scroll-snap-align:start}
+.body{display:flex;flex-direction:column;flex:1;align-items:flex-start;padding:14px}
+.hint{text-align:center;font-size:12px}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:4px 0;color:var(--mute);overflow-wrap:anywhere}
+.price{background:var(--plate);color:#132238;border-radius:6px;padding:2px 12px;font-size:18px;font-weight:800}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:12px;width:100%}
+a.wa{flex:1;text-align:center;background:var(--go);color:#fff;border-radius:8px;padding:10px;text-decoration:none;font-weight:600}
+a.tel{flex:1;text-align:center;border:2px solid var(--go);border-radius:8px;padding:8px;text-decoration:none;font-weight:600;color:var(--ink)}
+#msg{text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>سوق الطوموبيلات</h1><p>شري وبيع الطوموبيلات واللوازم فالمغرب</p></div><button class="main" id="add" hidden>زيد إعلان</button></header>
+<form id="form" hidden>
+<select class="wide" name="cat" aria-label="نوع الإعلان" onchange="setCat(this.value)"><option value="car">طوموبيل</option><option value="part">لوازم السيارات</option></select>
+<select name="brand" id="brandNew" aria-label="الماركة" required><option value="">اختار الماركة</option></select>
+<input name="title" placeholder="سمية المنتوج أو الموديل" required maxlength="60">
+<input name="year" type="number" min="1970" max="2027" placeholder="سنة الصنع" required>
+<input name="price" type="number" min="1" placeholder="الثمن بالدرهم" required>
+<input name="km" type="number" min="0" placeholder="الكيلومترات" required>
+<select name="fuel"><option>ديزل</option><option>ليصانص</option><option>هيبريد</option><option>كهربائية</option></select>
+<input name="city" placeholder="المدينة" required maxlength="30">
+<input name="phone" inputmode="tel" placeholder="رقم الهاتف أو واتساب: 06XXXXXXXX" aria-label="رقم الهاتف أو واتساب ديال مول الإعلان" required>
+<label id="photoBox" class="wide">الصور (حتى لـ8)<input name="photo" type="file" accept="image/*" multiple></label>
+<textarea class="wide" name="desc" placeholder="وصف الحالة" maxlength="500"></textarea>
+<button class="main wide">نشر الإعلان</button>
+</form>
+<p id="msg" role="status">كنحملو الإعلانات…</p>
+<div class="filters">
+<input id="q" placeholder="قلب على طوموبيل" aria-label="بحث">
+<input id="city" placeholder="المدينة" aria-label="المدينة">
+<select id="brand" aria-label="الماركة"><option value="">كل الماركات</option></select>
+<select id="type" aria-label="النوع"><option value="">كل الأنواع</option><option value="car">طوموبيل</option><option value="part">لوازم السيارات</option></select>
+<select id="fuelF" aria-label="الوقود"><option value="">كل أنواع الوقود</option><option>ديزل</option><option>ليصانص</option><option>هيبريد</option><option>كهربائية</option></select>
+<input id="km" type="number" min="0" placeholder="أقصى كيلومتراج" aria-label="أقصى كيلومتراج">
+<input id="min" type="number" min="0" placeholder="أدنى ثمن" aria-label="أدنى ثمن">
+<input id="max" type="number" min="0" placeholder="أقصى ثمن" aria-label="أقصى ثمن">
+</div>
+<div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), form=$('form'), msg=$('msg');
+function setCat(v){for(const n of ['year','km','fuel']){const i=form.elements[n];i.hidden=i.disabled=v==='part'}}
+let cars=[];
+const URL_='https://fivnfcgaplcrgnwwdsiz.supabase.co', KEY='sb_publishable_L7Nz33-TSh-kdXUCxSXURQ_aX5cCTIL';
+async function api(path,opt={}){const r=await fetch(URL_+path,{...opt,headers:{apikey:KEY,...opt.headers}});if(!r.ok)throw new Error(await r.text());return r}
+async function load(){try{cars=await(await api('/rest/v1/cars?select=*&order=created_at.desc')).json();render()}catch(e){msg.textContent='وقع مشكل فتحميل الإعلانات. تأكد من الأنترنيت.'}}
+async function shrink(file){const b=await createImageBitmap(file),r=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/jpeg',.82))}
+async function upload(file){const name=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.jpg';await api('/storage/v1/object/photos/'+name,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:await shrink(file)});return name}
+for(const n of ['داسيا','رونو','بيجو','سيتروين','فولكسفاغن','مرسيديس','بي إم دبليو','أودي','تويوتا','هيونداي','كيا','فيات','فورد','أوبل','نيسان','أخرى'])for(const id of ['brand','brandNew'])$(id).append(new Option(n,n));
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const q=$('q').value.trim().toLowerCase(), c=$('city').value.trim(), m=+$('max').value, lo=+$('min').value, t=$('type').value, fu=$('fuelF').value, k=$('km').value, br=$('brand').value;
+  const shown=cars.filter(x=>String(x.title).toLowerCase().includes(q)&&String(x.city).includes(c)&&(!m||x.price<=m)&&(!lo||x.price>=lo)&&(!t||(x.cat||'car')===t)&&(!fu||(x.cat!=='part'&&x.fuel===fu))&&(k===''||(x.cat!=='part'&&x.km<=+k))&&(!br||x.brand===br||String(x.title).includes(br)));
+  $('list').replaceChildren(...shown.map(x=>{
+    const a=el('article'), b=el('div','','body');
+    const ids=x.imgs||[];
+    if(ids.length){const g=el('div','','gal');g.append(...ids.map(id=>{const i=el('img');i.src=URL_+'/storage/v1/object/public/photos/'+encodeURIComponent(id);i.alt=x.title;return i}));a.append(g);if(ids.length>1)a.append(el('p',ids.length+' صور، زلق باش تشوفهم','hint'))}
+    else a.append(el('div','بلا صورة','noimg'));
+    const part=x.cat==='part';
+    b.append(el('h2',part?x.title:x.title+' '+x.year),el('span',Number(x.price).toLocaleString('fr-MA')+' درهم','price'),
+      el('p',part?'لوازم السيارات، '+x.city:[x.city,x.fuel,Number(x.km).toLocaleString('fr-MA')+' كلم'].join('، ')),el('p',[x.brand,x.desc].filter(Boolean).join('، ')));
+    const acts=el('div','','acts'), wa=el('a','تواصل فواتساب','wa');
+    wa.href='https://wa.me/212'+String(x.phone).replace(/\D/g,'').slice(-9);wa.target='_blank';wa.rel='noopener';
+    const tel=el('a','عيط','tel');tel.href='tel:+212'+String(x.phone).replace(/\D/g,'').slice(-9);
+    const num=el('p','الهاتف: ');const n=el('bdi',String(x.phone));n.dir='ltr';num.append(n);b.append(num);
+    acts.append(wa,tel);
+    b.append(acts);a.append(b);return a;
+  }));
+  msg.textContent=shown.length?'':(cars.length?'ما لقينا حتى طوموبيل بهاد الاختيارات.':'مازال ما كاين حتى إعلان.');
+}
+['q','city','min','max','type','fuelF','km','brand'].forEach(id=>$(id).oninput=render);
+$('add').onclick=()=>form.hidden=!form.hidden;
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const f=new FormData(form), car=Object.fromEntries(f), files=[...form.elements.photo.files], btn=form.querySelector('button');
+  delete car.photo;
+  if(!/^(\+?212|0)[5-7]\d{8}$/.test(car.phone.replace(/[\s-]/g,''))){msg.textContent='رقم الهاتف غير صحيح.';return}
+  if(files.length>8){msg.textContent='اختار غير 8 ديال الصور.';return}
+  btn.disabled=true;msg.textContent='كننشرو…';
+  try{
+    const imgs=[];
+    for(const file of files){msg.textContent='كنطلعو الصورة '+(imgs.length+1)+' من '+files.length+'…';imgs.push(await upload(file))}
+    if(imgs.length)car.imgs=imgs;
+    const part=car.cat==='part';
+    Object.assign(car,{price:+car.price,year:part?null:+car.year,km:part?null:+car.km,fuel:part?null:car.fuel});
+    await api('/rest/v1/cars',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(car)});
+    form.reset();setCat('car');form.hidden=true;msg.textContent='';await load();
+  }catch(err){msg.textContent='ما تنشرش الإعلان. تأكد من الصورة وعاود.'}
+  btn.disabled=false;
+};
+$('add').hidden=false;
+load();
+</script>
+</body>
+</html>
